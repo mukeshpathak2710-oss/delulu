@@ -1,17 +1,25 @@
-print("hello,i am delulu!")
-print("your personal AI assistant.")
+import os
+from groq import Groq
 
-name = input("what is your name? ")
-print("hello", name,"! i am ready to help you.")
-print("Hello !i am delulu,your personal AI assistant.")
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
-name = input("what is your name ? ")
-print("Hello" , name ," ! nice to meet you .")
-
+print("Hello! I am Delulu, your personal assistant.")
+name = input("What is your name? ")
+print("Hello", name, "! I am ready to help you.")
+chat_history = []
 while True:
-    you = input("you:")
+    you = input("You: ")
+    chat_history.append({"role": "user", "content": you})
     if you == "bye":
-        print("Delulu;Goodbye", name,"!")
+        print("Delulu: Goodbye", name, "!")
         break
-    print("delulu:you said -",you)
+    response = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[
+        {"role": "system", "content": "You are Delulu, a smart, witty and helpful personal AI assistant. You talk like a cool friend — not too formal, not too casual. The user's name is " + name + ". Always remember and use their name."}
     
+] + chat_history
+    )
+    reply = response.choices[0].message.content
+    chat_history.append({"role": "assistant", "content": reply})
+    print("Delulu:", reply)
